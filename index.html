@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lojinha</title>
+  <style>
+    :root{
+      --bg:#f6f7fb; --card:#ffffff; --text:#222; --muted:#666;
+      --brand:#4CAF50; --brand-dark:#3b8d41; --radius:12px; --shadow:0 8px 20px rgba(0,0,0,.08);
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,Helvetica,sans-serif; color:var(--text); background:var(--bg); line-height:1.5}
+    header{background:linear-gradient(135deg,var(--brand),#58d06d); color:#fff; padding:16px}
+    .wrap{max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px}
+    h1{margin:0;font-size:1.4rem}
+    .sub{margin:0;opacity:.9;font-size:.95rem}
+    .cart-btn{display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:999px; background:#2e6f34; color:#fff; border:none; cursor:pointer; font-weight:700}
+    .cart-pill{display:flex; gap:8px; align-items:center}
+    .cart-count{background:#fff; color:#2e6f34; padding:2px 8px; border-radius:999px; font-weight:800}
+    .cart-total{opacity:.9}
+    main{max-width:1100px; margin:28px auto; padding:0 16px}
+    .grid{display:grid; gap:20px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+    .card{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column}
+    .thumb img{display:block; width:100%; height:200px; object-fit:cover}
+    .content{padding:16px}
+    .title{margin:0 0 6px; font-size:1.1rem}
+    .desc{margin:0 0 14px; color:var(--muted); font-size:.95rem}
+    .price{font-weight:700; font-size:1.1rem}
+    .actions{display:flex; gap:10px; padding:16px; padding-top:0; margin-top:auto}
+    .btn{flex:1; border:none; border-radius:10px; padding:12px 14px; cursor:pointer; font-weight:700; transition:.2s transform,.2s filter}
+    .btn:active{transform:scale(.98)}
+    .primary{background:var(--brand); color:#fff}
+    .ghost{background:#f0f3f1; color:#244b2b}
+    footer{text-align:center; color:var(--muted); padding:28px 16px 40px; font-size:.92rem}
+
+    /* Carrinho (drawer) */
+    .drawer-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.28); opacity:0; pointer-events:none; transition:.2s}
+    .drawer{position:fixed; top:0; right:-420px; width:380px; max-width:92vw; height:100%; background:#fff; box-shadow:-8px 0 24px rgba(0,0,0,.15); transition:.25s; display:flex; flex-direction:column}
+    .drawer.open{right:0}
+    .drawer-backdrop.open{opacity:1; pointer-events:auto}
+    .drawer header{background:#fff; color:var(--text); border-bottom:1px solid #eee; padding:14px 16px}
+    .drawer header h2{margin:0; font-size:1.2rem}
+    .drawer .body{padding:8px 16px; overflow:auto; flex:1}
+    .empty{color:var(--muted); text-align:center; padding:24px}
+    .item{display:grid; grid-template-columns:1fr auto; gap:8px 12px; padding:12px 0; border-bottom:1px dashed #eee}
+    .item-title{font-weight:700}
+    .qty{display:flex; gap:8px; align-items:center}
+    .qty button{width:28px; height:28px; border-radius:6px; border:1px solid #ddd; background:#f9f9f9; cursor:pointer}
+    .remove{border:none; background:transparent; color:#b40000; cursor:pointer}
+    .totals{padding:12px 16px; border-top:1px solid #eee}
+    .totals-row{display:flex; justify-content:space-between; margin:6px 0}
+    .drawer .footer{padding:12px 16px; display:flex; gap:10px}
+    .outline{background:#f3f5f4; border:none}
+    .solid{background:var(--brand); color:#fff; border:none}
+    .close-x{position:absolute; right:10px; top:10px; border:none; background:#eee; width:32px; height:32px; border-radius:8px; cursor:pointer}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div>
+        <h1>Lojinha da Unidade</h1>
+        <p class="sub">Ofertas selecionadas para você</p>
+      </div>
+      <button id="openCart" class="cart-btn" aria-haspopup="dialog" aria-controls="cartDrawer">
+        <span>🛒 Carrinho</span>
+        <span class="cart-pill">
+          <span id="cartCount" class="cart-count">0</span>
+          <span id="cartTotal" class="cart-total">R$ 0,00</span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid">
+      <!-- Produto 1 -->
+      <article class="card">
+        <div class="thumb">
+          <img src="camiseta.jpg" alt="Camiseta básica verde">
+        </div>
+        <div class="content">
+          <h3 class="title">Camiseta Básica Verde</h3>
+          <p class="desc">Malha macia, modelagem regular. Tamanhos P ao GG.</p>
+          <p class="price" data-price="49.90">R$ 49,90</p>
+        </div>
+        <div class="actions">
+          <button class="btn ghost">Detalhes</button>
+          <button class="btn primary add-to-cart" data-id="p1" data-name="Camiseta Básica Verde" data-price="49.90">Adicionar</button>
+        </div>
+      </article>
+
+      <!-- Produto 2 -->
+      <article class="card">
+        <div class="thumb">
+          <img src="garrafa.jpg" alt="Garrafa térmica 500 ml">
+        </div>
+        <div class="content">
+          <h3 class="title">Garrafa Térmica 500&nbsp;ml</h3>
+          <p class="desc">Aço inox, mantém a bebida gelada por até 12h.</p>
+          <p class="price" data-price="79.90">R$ 79,90</p>
+        </div>
+        <div class="actions">
+          <button class="btn ghost">Detalhes</button>
+          <button class="btn primary add-to-cart" data-id="p2" data-name="Garrafa Térmica 500 ml" data-price="79.90">Adicionar</button>
+        </div>
+      </article>
+
+      <!-- Produto 3 -->
+      <article class="card">
+        <div class="thumb">
+          <img src="fone.jpg" alt="Fone Bluetooth preto">
+        </div>
+        <div class="content">
+          <h3 class="title">Fone Bluetooth</h3>
+          <p class="desc">Conexão estável, case com carga rápida e microfone.</p>
+          <p class="price" data-price="129.90">R$ 129,90</p>
+        </div>
+        <div class="actions">
+          <button class="btn ghost">Detalhes</button>
+          <button class="btn primary add-to-cart" data-id="p3" data-name="Fone Bluetooth" data-price="129.90">Adicionar</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Drawer do Carrinho -->
+  <div id="backdrop" class="drawer-backdrop"></div>
+  <aside id="cartDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <header>
+      <h2 id="cartTitle">Seu carrinho</h2>
+      <button class="close-x" id="closeCart" aria-label="Fechar">✕</button>
+    </header>
+    <div id="cartBody" class="body">
+      <p class="empty">Seu carrinho está vazio.</p>
+    </div>
+    <div class="totals">
+      <div class="totals-row"><span>Itens</span><strong id="tItems">0</strong></div>
+      <div class="totals-row"><span>Total</span><strong id="tValue">R$ 0,00</strong></div>
+    </div>
+    <div class="footer">
+      <button id="clearCart" class="btn outline">Limpar</button>
+      <button id="checkout" class="btn solid">Finalizar</button>
+    </div>
+  </aside>
+
+  <footer>
+    © 2025 Lojinha da Unidade — Todos os direitos reservados.
+  </footer>
+
+  <script>
+    const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    const $ = (q, el=document) => el.querySelector(q);
+    const $$ = (q, el=document) => [...el.querySelectorAll(q)];
+    const cart = new Map();
+
+    function addItem({id, name, price}) {
+      if (cart.has(id)) cart.get(id).qty += 1;
+      else cart.set(id, {id, name, price: Number(price), qty: 1});
+      render();
+    }
+    function changeQty(id, d){ if(!cart.has(id)) return; const it=cart.get(id); it.qty+=d; if(it.qty<=0) cart.delete(id); render(); }
+    function removeItem(id){ cart.delete(id); render(); }
+    function clearCart(){ cart.clear(); render(); }
+    function totals(){ let items=0,val=0; cart.forEach(i=>{items+=i.qty; val+=i.price*i.qty}); return {items,value:val}; }
+
+    function render(){
+      const body = $('#cartBody'); body.innerHTML='';
+      if(cart.size===0){ body.innerHTML='<p class="empty">Seu carrinho está vazio.</p>'; }
+      else{
+        cart.forEach(item=>{
+          const row=document.createElement('div');
+          row.className='item';
+          row.innerHTML=`
+            <div>
+              <div class="item-title">${item.name}</div>
+              <div class="item-sub">${BRL.format(item.price)}</div>
+            </div>
+            <div class="qty">
+              <button data-act="dec" data-id="${item.id}">−</button>
+              <strong>${item.qty}</strong>
+              <button data-act="inc" data-id="${item.id}">+</button>
+              <button class="remove" data-act="del" data-id="${item.id}">remover</button>
+            </div>`;
+          body.appendChild(row);
+        });
+      }
+      const {items,value}=totals();
+      $('#tItems').textContent=items;
+      $('#tValue').textContent=BRL.format(value);
+      $('#cartCount').textContent=items;
+      $('#cartTotal').textContent=BRL.format(value);
+    }
+
+    $$('.add-to-cart').forEach(b=>b.addEventListener('click',()=>{
+      addItem({id:b.dataset.id,name:b.dataset.name,price:b.dataset.price}); openDrawer();
+    }));
+    $('#cartBody').addEventListener('click',e=>{
+      const a=e.target.dataset.act,id=e.target.dataset.id; if(!a) return;
+      if(a==='inc') changeQty(id,1);
+      if(a==='dec') changeQty(id,-1);
+      if(a==='del') removeItem(id);
+    });
+    $('#clearCart').addEventListener('click',clearCart);
+    $('#checkout').addEventListener('click',()=>{
+      const {items,value}=totals();
+      if(!items) return alert('Seu carrinho está vazio.');
+      alert(`Pedido criado!\nItens: ${items}\nTotal: ${BRL.format(value)}\n(Fluxo de pagamento aqui)`);
+      clearCart(); closeDrawer();
+    });
+
+    const drawer=$('#cartDrawer'), backdrop=$('#backdrop');
+    function openDrawer(){ drawer.classList.add('open'); backdrop.classList.add('open'); }
+    function closeDrawer(){ drawer.classList.remove('open'); backdrop.classList.remove('open'); }
+    $('#openCart').addEventListener('click',openDrawer);
+    $('#closeCart').addEventListener('click',closeDrawer);
+    backdrop.addEventListener('click',closeDrawer);
+
+    render();
+  </script>
+</body>
+</html>
